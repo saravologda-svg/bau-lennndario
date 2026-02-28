@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Clash Royale Epic Opening</title>
+    <style>
+        :root {
+            --epic-purple: #a855f7;
+            --legendary-gold: #facc15;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #030712;
+            font-family: 'Arial Black', sans-serif;
+            touch-action: manipulation;
+        }
+
+        #game-container {
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, #1e3a8a 0%, #020617 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        /* LUZES GIRATÓRIAS (GOD RAYS) */
+        .sunbeams {
+            position: absolute; width: 200%; height: 200%;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.1) 10%, transparent 20%);
+            animation: rotate 15s linear infinite;
+            opacity: 0; pointer-events: none; z-index: 1;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ESTRELAS NO TOPO */
+        #stars-header {
+            position: absolute; top: 15%; display: flex; gap: 15px; z-index: 10;
+        }
+        .star {
+            width: 45px; height: 45px;
+            filter: grayscale(1) opacity(0.3);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .star.active {
+            filter: grayscale(0) opacity(1);
+            transform: scale(1.3);
+            filter: drop-shadow(0 0 10px #facc15);
+        }
+
+        /* O BAÚ (BASEADO NA SUA IMAGEM) */
+        #chest {
+            width: 220px; height: 220px;
+            background: url('https://clashroyale.com/uploaded-images/chest-epic.png') no-repeat center center;
+            background-size: contain;
+            cursor: pointer; z-index: 5;
+            transition: transform 0.1s;
+        }
+        .shake { animation: shake 0.15s ease-in-out infinite; }
+        @keyframes shake {
+            0% { transform: scale(1) rotate(0); }
+            50% { transform: scale(1.05) rotate(3deg); }
+            100% { transform: scale(1) rotate(-3deg); }
+        }
+
+        /* CARTAS QUE APARECEM */
+        #card-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .card {
+            width: 200px; height: 280px;
+            background: #fff; border-radius: 12px;
+            border: 6px solid var(--epic-purple);
+            box-shadow: 0 0 30px var(--epic-purple);
+            animation: popIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .card.legendary {
+            border-image: linear-gradient(45deg, #f0f, #0ff, #0f0, #ff0) 1;
+            box-shadow: 0 0 40px #fff;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .card-img { height: 75%; background-size: cover; background-position: center; }
+        .card-name { 
+            height: 25%; background: #eee; display: flex; 
+            align-items: center; justify-content: center; 
+            font-size: 18px; color: #333; text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="sunbeams" id="beams"></div>
+
+    <div id="stars-header">
+        <img src="https://vignette.wikia.nocookie.net/clashroyale/images/7/7c/Star_Level_3.png" class="star" id="s1">
+        <img src="https://vignette.wikia.nocookie.net/clashroyale/images/7/7c/Star_Level_3.png" class="star" id="s2">
+        <img src="https://vignette.wikia.nocookie.net/clashroyale/images/7/7c/Star_Level_3.png" class="star" id="s3">
+    </div>
+
+    <div id="chest"></div>
+
+    <div id="card-overlay">
+        <div class="card" id="main-card">
+            <div class="card-img" id="c-img"></div>
+            <div class="card-name" id="c-name">P.E.K.K.A</div>
+        </div>
+    </div>
+</div>
+
+<audio id="snd-hit" src="https://www.zapsplat.com/wp-content/uploads/2015/sound-effects-one/stone_impact_smash_001.mp3"></audio>
+<audio id="snd-epic" src="https://www.myinstants.com/media/sounds/clash-royale-chest-opening.mp3"></audio>
+
+<script>
+    let clicks = 0;
+    const chest = document.getElementById('chest');
+    const beams = document.getElementById('beams');
+    const overlay = document.getElementById('card-overlay');
+
+    const cardData = [
+        { name: "Príncipe", img: "https://static.wikia.nocookie.net/clashroyale/images/1/1c/PrinceCard.png", legendary: false },
+        { name: "Veneno", img: "https://static.wikia.nocookie.net/clashroyale/images/d/d6/PoisonCard.png", legendary: false },
+        { name: "MEGAMAGUITO", img: "https://static.wikia.nocookie.net/clashroyale/images/0/0d/ElectroWizardCard.png", legendary: true }
+    ];
+
+    chest.addEventListener('click', () => {
+        if (clicks >= 3) return;
+        
+        clicks++;
+        document.getElementById('snd-hit').play();
+        
+        // Ativar estrelas e luzes gradualmente
+        document.getElementById(`s${clicks}`).classList.add('active');
+        beams.style.opacity = (clicks * 0.3);
+        
+        // Tremor
+        chest.classList.add('shake');
+        if (navigator.vibrate) navigator.vibrate(50);
+        
+        setTimeout(() => chest.classList.remove('shake'), 200);
+
+        if (clicks === 3) {
+            setTimeout(openChest, 500);
+        }
+    });
+
+    function openChest() {
+        document.getElementById('snd-epic').play();
+        chest.style.display = 'none';
+        beams.style.opacity = '1';
+        beams.style.animationDuration = '2s'; // Luzes giram mais rápido
+        
+        showCardsSequence(0);
+    }
+
+    function showCardsSequence(index) {
+        if (index >= cardData.length) return;
+
+        const data = cardData[index];
+        const cardDiv = document.getElementById('main-card');
+        
+        document.getElementById('c-img').style.backgroundImage = `url('${data.img}')`;
+        document.getElementById('c-name').innerText = data.name;
+        
+        if (data.legendary) cardDiv.classList.add('legendary');
+        
+        overlay.style.display = 'flex';
+
+        // Ao clicar na carta, mostra a próxima ou reinicia
+        overlay.onclick = () => {
+            overlay.style.display = 'none';
+            if (index < cardData.length - 1) {
+                setTimeout(() => showCardsSequence(index + 1), 300);
+            } else {
+                location.reload();
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
